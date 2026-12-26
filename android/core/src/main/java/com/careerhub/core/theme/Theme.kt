@@ -14,38 +14,44 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val IndigoPrimary = Color(0xFF4F46E5)
-val PurpleSecondary = Color(0xFF7C3AED)
-val LightBackground = Color(0xFFF8FAFC)
+val BrandBlue = Color(0xFF2C557D)
+val BrandBlueLight = Color(0xFF356899)
+val IndigoPrimary = BrandBlue
+val PurpleSecondary = BrandBlueLight
+val LightBackground = Color(0xFFFAFAFD)
 val WhiteCard = Color(0xFFFFFFFF)
-val DarkNavy = Color(0xFF101828)
-val MutedText = Color(0xFF64748B)
+val DarkNavy = Color(0xFF0D0D26)
+val MutedText = Color(0xFF95969D)
+val SearchGray = Color(0xFFF2F2F3)
+val ArcGray = Color(0xFFE4E7EC)
+val PastelPink = Color(0xFFFFEBF0)
+val PastelBlue = Color(0xFFEBF3FF)
 val SuccessGreen = Color(0xFF16A34A)
 val WarningAmber = Color(0xFFF59E0B)
 val ErrorRed = Color(0xFFEF4444)
 
 private val LightColors = lightColorScheme(
-    primary = IndigoPrimary,
+    primary = BrandBlue,
     onPrimary = Color.White,
-    secondary = PurpleSecondary,
+    secondary = BrandBlueLight,
     onSecondary = Color.White,
     background = LightBackground,
     onBackground = DarkNavy,
     surface = WhiteCard,
     onSurface = DarkNavy,
-    surfaceVariant = Color(0xFFF1F5F9),
+    surfaceVariant = SearchGray,
     onSurfaceVariant = MutedText,
     error = ErrorRed,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF6366F1),
+    primary = Color(0xFF4B7BB0),
     onPrimary = Color.White,
-    secondary = Color(0xFF8B5CF6),
+    secondary = BrandBlueLight,
     onSecondary = Color.White,
     background = Color(0xFF0B1120),
     onBackground = Color(0xFFF8FAFC),
-    surface = DarkNavy,
+    surface = Color(0xFF111827),
     onSurface = Color(0xFFF8FAFC),
     surfaceVariant = Color(0xFF1E293B),
     onSurfaceVariant = Color(0xFF94A3B8),
@@ -64,7 +70,7 @@ val CareerHubTypography = Typography(
 val CareerHubShapes = Shapes(
     small = RoundedCornerShape(10.dp),
     medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
+    large = RoundedCornerShape(24.dp),
 )
 
 @Composable

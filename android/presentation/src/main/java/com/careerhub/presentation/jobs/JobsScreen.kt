@@ -1,16 +1,24 @@
 package com.careerhub.presentation.jobs
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.careerhub.core.components.*
+import com.careerhub.core.theme.BrandBlue
+import com.careerhub.core.theme.MutedText
 import com.careerhub.core.util.Resource
 import com.careerhub.core.util.formatInrSalary
 import com.careerhub.domain.model.Job
@@ -92,19 +100,16 @@ fun JobsScreen(
     val state by viewModel.jobs.collectAsState()
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Discover Jobs", style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(10.dp))
-        OutlinedTextField(
-            value = query,
-            onValueChange = {
+        Text("Discover Jobs 🔥", style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(12.dp))
+        SearchFilterBar(
+            query = query,
+            onQueryChange = {
                 query = it
                 viewModel.loadJobs(query, workMode)
             },
-            label = { Text("Search role, company, or skill") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(null to "All", "remote" to "Remote", "hybrid" to "Hybrid", "onsite" to "On-site").forEach { (mode, label) ->
                 FilterChip(
@@ -130,7 +135,7 @@ fun JobsScreen(
                         items(res.data) { job ->
                             CareerHubCard(onClick = { onJobClick(job.id) }) {
                                 Text(job.title, style = MaterialTheme.typography.titleMedium)
-                                Text("${job.company?.name ?: ""} • ${job.location}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${job.company?.name ?: ""} • ${job.location}", color = MutedText)
                                 Spacer(Modifier.height(8.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     StatusBadge(formatInrSalary(job.salaryMin, job.salaryMax))
@@ -154,58 +159,99 @@ fun JobDetailScreen(
     val state by viewModel.selectedJob.collectAsState()
     val msg by viewModel.actionMessage.collectAsState()
     var coverLetter by remember { mutableStateOf("") }
+    var selectedTab by remember { mutableIntStateOf(0) }
+    val tabs = listOf("Description", "Requirement", "About")
 
     when (val res = state) {
         is Resource.Loading -> Box(Modifier.fillMaxSize().padding(24.dp)) { CircularProgressIndicator() }
         is Resource.Error -> ErrorState(res.message, onRetry = { viewModel.loadJobDetail(jobId) })
         is Resource.Success -> {
             val job = res.data
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                item {
-                    Text(job.title, style = MaterialTheme.typography.headlineMedium)
-                    Text("${job.company?.name ?: ""} • ${job.location}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        StatusBadge(formatInrSalary(job.salaryMin, job.salaryMax))
-                        StatusBadge(job.employmentType.replace("_", " ").uppercase())
-                    }
-                }
-                item {
-                    CareerHubCard {
-                        Text("Description", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(6.dp))
-                        Text(job.description)
-                    }
-                }
-                item {
-                    OutlinedTextField(
-                        value = coverLetter,
-                        onValueChange = { coverLetter = it },
-                        label = { Text("Cover Note (optional)") },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        CareerHubButton(
-                            text = if (job.hasApplied) "Applied" else "Apply Now",
-                            enabled = !job.hasApplied,
-                            onClick = { viewModel.apply(job.id, coverLetter) },
-                            modifier = Modifier.weight(1f),
-                        )
-                        OutlinedButton(
-                            onClick = { viewModel.toggleSave(job.id) },
-                            modifier = Modifier.height(50.dp),
-                        ) {
-                            Text(if (job.isSaved) "Saved" else "Save")
+            Column(Modifier.fillMaxSize()) {
+                // Deep BrandBlue header matching Jôbizz Job Detail
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(BrandBlue, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                        .padding(horizontal = 20.dp, vertical = 22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Surface(shape = CircleShape, color = Color.White, modifier = Modifier.size(64.dp)) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = (job.company?.name ?: "C").take(1).uppercase(),
+                                color = BrandBlue,
+                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleLarge,
+                            )
                         }
                     }
-                    msg?.let {
-                        Spacer(Modifier.height(8.dp))
-                        Text(it, color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(10.dp))
+                    Text(job.title, color = Color.White, style = MaterialTheme.typography.titleLarge)
+                    Text(job.company?.name ?: "", color = Color.White.copy(alpha = 0.8f))
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(job.employmentType.replace("_", " "), job.workMode, "${job.experienceMin}-${job.experienceMax}y").forEach { tag ->
+                            Surface(color = Color.White.copy(alpha = 0.16f), shape = RoundedCornerShape(50)) {
+                                Text(tag, color = Color.White, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(formatInrSalary(job.salaryMin, job.salaryMax), color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text(job.location, color = Color.White.copy(alpha = 0.85f))
+                    }
+                }
+
+                TabRow(selectedTabIndex = selectedTab) {
+                    tabs.forEachIndexed { idx, title ->
+                        Tab(selected = selectedTab == idx, onClick = { selectedTab = idx }, text = { Text(title) })
+                    }
+                }
+
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    item {
+                        when (selectedTab) {
+                            0 -> Text(job.description, style = MaterialTheme.typography.bodyLarge)
+                            1 -> Text(job.requirements.joinToString("\n• ", prefix = "• ").ifEmpty { job.description })
+                            else -> Text("${job.company?.name ?: "Company"} • ${job.company?.industry ?: ""}\n${job.company?.location ?: ""}")
+                        }
+                    }
+                    item {
+                        OutlinedTextField(
+                            value = coverLetter,
+                            onValueChange = { coverLetter = it },
+                            label = { Text("Cover Letter (Optional)") },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        msg?.let {
+                            Spacer(Modifier.height(8.dp))
+                            Text(it, color = BrandBlue)
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    CareerHubButton(
+                        text = if (job.hasApplied) "Applied" else "Apply Now",
+                        enabled = !job.hasApplied,
+                        onClick = { viewModel.apply(job.id, coverLetter) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    OutlinedButton(
+                        onClick = { viewModel.toggleSave(job.id) },
+                        modifier = Modifier.height(52.dp),
+                        shape = RoundedCornerShape(10.dp),
+                    ) {
+                        Text(if (job.isSaved) "Saved" else "Save")
                     }
                 }
             }
