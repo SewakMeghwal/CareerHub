@@ -10,7 +10,7 @@ android {
     compileSdk = 35
     defaultConfig {
         minSdk = 26
-        buildConfigField("String", "API_BASE_URL", "\"http://192.168.224.131:8000/api/v1/\"")
+        buildConfigField("String", "API_BASE_URL", "\"https://736625226d4ac6.app.lhr.life/api/v1/\"")
     }
     buildFeatures { buildConfig = true }
     compileOptions {
